@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Cucina Semplice — Easy Italian Recipes</title>
+<style>
+  :root{
+    --cream:#F7EFE3;
+    --tan:#E3CBAA;
+    --terracotta:#C77B53;
+    --olive:#7C8C5B;
+    --espresso:#4A3527;
+    --basil:#5E7045;
+    --paper:#FFFBF5;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  body{
+    font-family:'Georgia','Times New Roman',serif;
+    background:var(--cream);
+    color:var(--espresso);
+    line-height:1.6;
+  }
+
+  h1,h2,h3,.brand{
+    font-family:'Palatino Linotype','Book Antiqua',Georgia,serif;
+    letter-spacing:0.5px;
+  }
+
+  /* Header */
+  header{
+    background:var(--paper);
+    border-bottom:3px double var(--terracotta);
+    padding:1.2rem 2rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:1rem;
+  }
+  .brand{
+    font-size:1.9rem;
+    color:var(--terracotta);
+    font-weight:bold;
+  }
+  .brand span{color:var(--olive);}
+  nav a{
+    color:var(--espresso);
+    text-decoration:none;
+    margin-left:1.5rem;
+    font-size:1.05rem;
+    border-bottom:2px solid transparent;
+    transition:border-color 0.2s;
+  }
+  nav a:hover, nav a:focus{
+    border-bottom:2px solid var(--terracotta);
+  }
+
+  /* Hero */
+  .hero{
+    text-align:center;
+    padding:3rem 1rem 2.5rem;
+    background:linear-gradient(180deg, var(--paper) 0%, var(--cream) 100%);
+  }
+  .hero h1{
+    font-size:2.6rem;
+    color:var(--terracotta);
+    margin-bottom:0.5rem;
+  }
+  .hero p{
+    font-size:1.15rem;
+    color:var(--espresso);
+    max-width:560px;
+    margin:0 auto;
+  }
+  .hero .divider{
+    width:120px;
+    height:4px;
+    background:repeating-linear-gradient(90deg,var(--olive) 0 12px, transparent 12px 20px);
+    margin:1.2rem auto;
+  }
+
+  /* Category nav buttons */
+  .cat-nav{
+    display:flex;
+    justify-content:center;
+    gap:1rem;
+    flex-wrap:wrap;
+    margin:1.5rem 0 0.5rem;
+  }
+  .cat-nav button{
+    background:var(--tan);
+    border:none;
+    color:var(--espresso);
+    padding:0.7rem 1.6rem;
+    border-radius:30px;
+    font-size:1rem;
+    cursor:pointer;
+    font-family:inherit;
+    transition:background 0.2s, transform 0.15s;
+    border:2px solid transparent;
+  }
+  .cat-nav button:hover, .cat-nav button.active{
+    background:var(--terracotta);
+    color:#fff;
+    transform:translateY(-2px);
+  }
+
+  /* Sections */
+  .category-section{
+    max-width:1100px;
+    margin:0 auto;
+    padding:2.5rem 1.5rem;
+  }
+  .category-section h2{
+    font-size:2rem;
+    color:var(--olive);
+    border-bottom:3px solid var(--tan);
+    padding-bottom:0.4rem;
+    margin-bottom:1.5rem;
+  }
+
+  .recipe-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:1.5rem;
+  }
+  .recipe-card{
+    background:var(--paper);
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 3px 10px rgba(74,53,39,0.12);
+    cursor:pointer;
+    transition:transform 0.2s, box-shadow 0.2s;
+    border:1px solid var(--tan);
+  }
+  .recipe-card:hover, .recipe-card:focus-within{
+    transform:translateY(-4px);
+    box-shadow:0 8px 20px rgba(74,53,39,0.2);
+  }
+  .recipe-card img{
+    width:100%;
+    height:160px;
+    object-fit:cover;
+    display:block;
+    border-bottom:3px solid var(--tan);
+  }
+  .recipe-card button.title-btn{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    padding:0.9rem 1rem;
+    font-size:1.15rem;
+    font-family:'Palatino Linotype','Book Antiqua',Georgia,serif;
+    color:var(--terracotta);
+    cursor:pointer;
+  }
+  .recipe-card button.title-btn:hover{
+    text-decoration:underline;
+  }
+
+  /* Modal */
+  .modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(74,53,39,0.55);
+    z-index:1000;
+    align-items:center;
+    justify-content:center;
+    padding:1rem;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--paper);
+    max-width:550px;
+    width:100%;
+    max-height:85vh;
+    overflow-y:auto;
+    border-radius:14px;
+    padding:1.8rem;
+    position:relative;
+    border:3px double var(--terracotta);
+  }
+  .modal img{
+    width:100%;
+    height:200px;
+    object-fit:cover;
+    border-radius:10px;
+    margin-bottom:1rem;
+  }
+  .modal h3{
+    color:var(--terracotta);
+    font-size:1.6rem;
+    margin-bottom:0.3rem;
+  }
+  .modal .tagline{
+    color:var(--olive);
+    font-style:italic;
+    margin-bottom:1rem;
+  }
+  .modal h4{
+    color:var(--espresso);
+    margin:1rem 0 0.4rem;
+    border-bottom:1px solid var(--tan);
+    padding-bottom:0.2rem;
+  }
+  .modal ul, .modal ol{
+    padding-left:1.4rem;
+  }
+  .modal li{margin-bottom:0.35rem;}
+  .modal-close{
+    position:absolute;
+    top:0.8rem;
+    right:1rem;
+    background:none;
+    border:none;
+    font-size:1.6rem;
+    color:var(--terracotta);
+    cursor:pointer;
+    line-height:1;
+  }
+  .modal-close:hover{color:var(--espresso);}
+
+  /* Newsletter */
+  .newsletter{
+    background:var(--olive);
+    color:var(--paper);
+    text-align:center;
+    padding:2.5rem 1.5rem;
+    margin-top:1rem;
+  }
+  .newsletter h2{
+    color:var(--paper);
+    font-size:1.7rem;
+    margin-bottom:0.3rem;
+  }
+  .newsletter p{margin-bottom:1.2rem; opacity:0.9;}
+  .newsletter form{
+    display:flex;
+    justify-content:center;
+    gap:0.6rem;
+    flex-wrap:wrap;
+  }
+  .newsletter input[type="email"]{
+    padding:0.7rem 1rem;
+    border-radius:30px;
+    border:none;
+    width:260px;
+    font-size:1rem;
+    font-family:inherit;
+  }
+  .newsletter button{
+    padding:0.7rem 1.6rem;
+    border-radius:30px;
+    border:none;
+    background:var(--terracotta);
+    color:#fff;
+    font-size:1rem;
+    cursor:pointer;
+    font-family:inherit;
+    transition:background 0.2s;
+  }
+  .newsletter button:hover{background:#a85e3c;}
+  .newsletter .confirm{
+    margin-top:0.8rem;
+    font-size:0.95rem;
+    display:none;
+  }
+  .newsletter .confirm.show{display:block;}
+
+  /* Footer */
+  footer{
+    background:var(--espresso);
+    color:var(--tan);
+    padding:2rem 1.5rem 1.2rem;
+    text-align:center;
+  }
+  footer .footer-links{
+    margin-bottom:1rem;
+  }
+  footer .footer-links a{
+    color:var(--cream);
+    text-decoration:none;
+    margin:0 0.8rem;
+    font-size:0.95rem;
+  }
+  footer .footer-links a:hover{
+    color:var(--terracotta);
+    text-decoration:underline;
+  }
+  .social-icons{
+    margin-bottom:1rem;
+  }
+  .social-icons a{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:var(--tan);
+    color:var(--espresso);
+    margin:0 0.4rem;
+    text-decoration:none;
+    font-size:1.1rem;
+    transition:background 0.2s, color 0.2s;
+  }
+  .social-icons a:hover{
+    background:var(--terracotta);
+    color:#fff;
+  }
+  footer .copyright{
+    font-size:0.85rem;
+    color:var(--tan);
+    opacity:0.8;
+  }
+
+  @media(max-width:600px){
+    header{flex-direction:column; text-align:center;}
+    nav a{margin:0 0.6rem;}
+    .hero h1{font-size:2rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">La Cucina <span>Semplice</span></div>
+  <nav>
+    <a href="#pasta">Pasta</a>
+    <a href="#pizza">Pizza</a>
+    <a href="#other">Other Dishes</a>
+    <a href="#newsletter">Newsletter</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Simple Italian Recipes for Home Cooks</h1>
+  <div class="divider"></div>
+  <p>Easy, classic recipes made with everyday ingredients — pasta, pizza, and other beloved Italian dishes you can cook at home tonight.</p>
+  <div class="cat-nav">
+    <button onclick="scrollToSection('pasta')">🍝 Pasta</button>
+    <button onclick="scrollToSection('pizza')">🍕 Pizza</button>
+    <button onclick="scrollToSection('other')">🍷 Other Italian Dishes</button>
+  </div>
+</section>
+
+<!-- PASTA -->
+<section class="category-section" id="pasta">
+  <h2>Pasta</h2>
+  <div class="recipe-grid">
+
+    <div class="recipe-card">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Spaghetti_aglio_e_olio.jpg?width=500" alt="Spaghetti Aglio e Olio">
+      <button class="title-btn" onclick="openModal('aglio')">Spaghetti Aglio e Olio</button>
+    </div>
+
+    <div class="recipe-card">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Spaghetti_carbonara.jpg?width=500" alt="Spaghetti Carbonara">
+      <button class="title-btn" onclick="openModal('carbonara')">Spaghetti Carbonara</button>
+    </div>
+
+    <div class="recipe-card">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pasta_al_pomodoro.JPG?width=500" alt="Penne Pomodoro">
+      <button class="title-btn" onclick="openModal('pomodoro')">Penne al Pomodoro</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- PIZZA -->
+<section class="category-section" id="pizza">
+  <h2>Pizza</h2>
+  <div class="recipe-grid">
+
+    <div class="recipe-card">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pizza_Margherita_stu_spivack.jpg?width=500" alt="Margherita Pizza">
+      <button class="title-btn" onclick="openModal('margherita')">Pizza Margherita</button>
+    </div>
+
+    <div class="recipe-card">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pepperoni_pizza.jpg?width=500" alt="Pepperoni Pizza">
+      <button class="title-btn" onclick="openModal('pepperoni')">Pepperoni Pizza</button>
+    </div>
+
+    <div class="recipe-card">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pizza_quattro_formaggi_at_restaurant_in_Chernihiv.jpg?width=500" alt="Quattro Formaggi Pizza">
+      <button class="title-btn" onclick="openModal('formaggi')">Quattro Formaggi</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- OTHER -->
+<section class="category-section" id="other">
+  <h2>Other Italian Favorites</h2>
+  <div class="recipe-grid">
+
+    <div class="recipe-card">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bruschetta.jpg?width=500" alt="Bruschetta">
+      <button class="title-btn" onclick="openModal('bruschetta')">Bruschetta al Pomodoro</button>
+    </div>
+
+    <div class="recipe-card">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Salade_caprese_burrata.jpg?width=500" alt="Caprese Salad">
+      <button class="title-btn" onclick="openModal('caprese')">Caprese Salad</button>
+    </div>
+
+    <div class="recipe-card">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Classic_Italian_Tiramisu-3_%2829989504485%29.jpg?width=500" alt="Tiramisu">
+      <button class="title-btn" onclick="openModal('tiramisu')">Tiramisù</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter" id="newsletter">
+  <h2>Join Our Newsletter</h2>
+  <p>Get new recipes, cooking tips, and Italian kitchen inspiration straight to your inbox.</p>
+  <form onsubmit="handleSubscribe(event)">
+    <input type="email" id="newsletter-email" placeholder="Enter your email" required>
+    <button type="submit">Subscribe</button>
+  </form>
+  <p class="confirm" id="newsletter-confirm">Grazie! You're subscribed. 🍅</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="#">Terms of Service</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Support</a>
+  </div>
+  <div class="social-icons">
+    <a href="#" aria-label="Facebook" title="Facebook">f</a>
+    <a href="#" aria-label="Instagram" title="Instagram">ig</a>
+    <a href="#" aria-label="Twitter" title="Twitter">tw</a>
+  </div>
+  <div class="copyright">&copy; 2026 La Cucina Semplice. All rights reserved.</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+  const recipes = {
+    aglio: {
+      title: "Spaghetti Aglio e Olio",
+      tagline: "Garlic & olive oil pasta — ready in 15 minutes",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Spaghetti_aglio_e_olio.jpg?width=800",
+      ingredients: [
+        "200g spaghetti",
+        "4 cloves garlic, thinly sliced",
+        "4 tbsp olive oil",
+        "1/2 tsp chili flakes (optional)",
+        "Salt to taste",
+        "Fresh parsley, chopped",
+        "Grated Parmesan (optional)"
+      ],
+      steps: [
+        "Cook spaghetti in salted boiling water until al dente. Reserve 1/2 cup of pasta water before draining.",
+        "While pasta cooks, gently heat olive oil in a pan and add sliced garlic. Cook on low heat until golden, not burnt.",
+        "Add chili flakes and stir for a few seconds.",
+        "Toss the drained pasta into the pan with the garlic oil. Add a splash of pasta water and mix well.",
+        "Season with salt, sprinkle parsley and Parmesan, then serve hot."
+      ]
+    },
+    carbonara: {
+      title: "Spaghetti Carbonara",
+      tagline: "Creamy egg & pancetta classic, no cream needed",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Spaghetti_carbonara.jpg?width=800",
+      ingredients: [
+        "200g spaghetti",
+        "100g pancetta or bacon, diced",
+        "2 whole eggs + 1 egg yolk",
+        "50g grated Parmesan",
+        "Black pepper",
+        "Salt to taste"
+      ],
+      steps: [
+        "Cook spaghetti in salted boiling water until al dente. Reserve 1/2 cup of pasta water.",
+        "In a pan, fry pancetta until crispy, no extra oil needed.",
+        "In a bowl, whisk eggs, egg yolk, Parmesan and a generous amount of black pepper.",
+        "Drain pasta and add it to the pan with pancetta, off the heat.",
+        "Quickly pour in the egg mixture, tossing fast so the eggs turn creamy, not scrambled. Add pasta water if needed.",
+        "Serve immediately with extra Parmesan and pepper."
+      ]
+    },
+    pomodoro: {
+      title: "Penne al Pomodoro",
+      tagline: "Simple tomato sauce pasta, a weeknight staple",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Pasta_al_pomodoro.JPG?width=800",
+      ingredients: [
+        "200g penne pasta",
+        "400g canned crushed tomatoes",
+        "2 cloves garlic, minced",
+        "2 tbsp olive oil",
+        "Salt and pepper to taste",
+        "Fresh basil leaves",
+        "Grated Parmesan"
+      ],
+      steps: [
+        "Cook penne in salted boiling water until al dente, then drain.",
+        "Heat olive oil in a pan and sauté garlic until fragrant.",
+        "Add crushed tomatoes, season with salt and pepper, and simmer for 10–15 minutes.",
+        "Add cooked penne to the sauce and toss well to coat.",
+        "Tear fresh basil over the top and serve with Parmesan."
+      ]
+    },
+    margherita: {
+      title: "Pizza Margherita",
+      tagline: "The classic red, white & green pizza",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Pizza_Margherita_stu_spivack.jpg?width=800",
+      ingredients: [
+        "1 pizza dough ball (store-bought or homemade)",
+        "100g crushed tomatoes",
+        "125g fresh mozzarella, torn",
+        "Fresh basil leaves",
+        "2 tbsp olive oil",
+        "Salt to taste"
+      ],
+      steps: [
+        "Preheat oven to its highest setting (230–250°C) with a baking tray inside.",
+        "Stretch the dough into a round shape on a floured surface.",
+        "Spread crushed tomatoes evenly, leaving a border for the crust.",
+        "Scatter torn mozzarella over the top and drizzle with olive oil.",
+        "Bake on the hot tray for 10–12 minutes until the crust is golden and cheese is bubbling.",
+        "Top with fresh basil leaves right before serving."
+      ]
+    },
+    pepperoni: {
+      title: "Pepperoni Pizza",
+      tagline: "A spicy, cheesy crowd favorite",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Pepperoni_pizza.jpg?width=800",
+      ingredients: [
+        "1 pizza dough ball",
+        "100g tomato sauce",
+        "150g mozzarella, shredded",
+        "60g pepperoni slices",
+        "1 tsp dried oregano",
+        "Olive oil for drizzling"
+      ],
+      steps: [
+        "Preheat oven to 230–250°C with a tray inside to heat up.",
+        "Roll out the dough into a round base.",
+        "Spread tomato sauce evenly over the dough.",
+        "Sprinkle shredded mozzarella, then arrange pepperoni slices on top.",
+        "Sprinkle oregano and drizzle a little olive oil.",
+        "Bake for 10–12 minutes until the crust is golden and cheese is melted and bubbly."
+      ]
+    },
+    formaggi: {
+      title: "Quattro Formaggi Pizza",
+      tagline: "Four cheeses, one irresistible pizza",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Pizza_quattro_formaggi_at_restaurant_in_Chernihiv.jpg?width=800",
+      ingredients: [
+        "1 pizza dough ball",
+        "50g mozzarella, shredded",
+        "30g gorgonzola, crumbled",
+        "30g fontina or provolone, sliced",
+        "20g grated Parmesan",
+        "1 tbsp olive oil",
+        "Black pepper to taste"
+      ],
+      steps: [
+        "Preheat oven to 230–250°C with a tray inside.",
+        "Roll out the dough into a round base and place on the hot tray.",
+        "Brush the surface lightly with olive oil (no tomato sauce needed).",
+        "Scatter mozzarella, gorgonzola, fontina and Parmesan evenly over the dough.",
+        "Bake for 10–12 minutes until the cheeses are melted and golden in spots.",
+        "Finish with a crack of black pepper before serving."
+      ]
+    },
+    bruschetta: {
+      title: "Bruschetta al Pomodoro",
+      tagline: "Toasted bread with fresh tomato topping",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Bruschetta.jpg?width=800",
+      ingredients: [
+        "1 baguette or ciabatta, sliced",
+        "3 ripe tomatoes, diced",
+        "2 cloves garlic (1 for rubbing, 1 minced)",
+        "Fresh basil, chopped",
+        "3 tbsp olive oil",
+        "Salt and pepper to taste"
+      ],
+      steps: [
+        "Toast the bread slices until golden and crisp.",
+        "Rub one side of each toasted slice with a cut clove of garlic.",
+        "In a bowl, mix diced tomatoes, minced garlic, basil, olive oil, salt and pepper.",
+        "Spoon the tomato mixture generously onto each slice.",
+        "Serve immediately while the bread is still warm and crisp."
+      ]
+    },
+    caprese: {
+      title: "Caprese Salad",
+      tagline: "Tomato, mozzarella & basil — no cooking required",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Salade_caprese_burrata.jpg?width=800",
+      ingredients: [
+        "3 ripe tomatoes, sliced",
+        "200g fresh mozzarella, sliced",
+        "Fresh basil leaves",
+        "3 tbsp olive oil",
+        "1 tbsp balsamic vinegar (optional)",
+        "Salt and pepper to taste"
+      ],
+      steps: [
+        "Arrange alternating slices of tomato and mozzarella on a plate.",
+        "Tuck fresh basil leaves between the slices.",
+        "Drizzle generously with olive oil and balsamic vinegar if using.",
+        "Season with salt and freshly ground black pepper.",
+        "Serve at room temperature for the best flavor."
+      ]
+    },
+    tiramisu: {
+      title: "Tiramisù",
+      tagline: "Coffee-soaked layers with creamy mascarpone",
+      img: "https://commons.wikimedia.org/wiki/Special:FilePath/Classic_Italian_Tiramisu-3_%2829989504485%29.jpg?width=800",
+      ingredients: [
+        "200g ladyfinger biscuits (savoiardi)",
+        "250g mascarpone cheese",
+        "2 eggs, separated",
+        "50g sugar",
+        "1 cup strong brewed coffee, cooled",
+        "Cocoa powder for dusting"
+      ],
+      steps: [
+        "Beat egg yolks with sugar until pale, then mix in mascarpone until smooth.",
+        "In a separate bowl, whisk egg whites until stiff, then gently fold into the mascarpone mixture.",
+        "Quickly dip each ladyfinger in coffee and arrange a layer in a dish.",
+        "Spread half the mascarpone cream over the layer.",
+        "Repeat with another layer of dipped ladyfingers and the remaining cream.",
+        "Dust generously with cocoa powder and chill in the fridge for at least 4 hours before serving."
+      ]
+    }
+  };
+
+  function openModal(key){
+    const r = recipes[key];
+    if(!r) return;
+    const body = document.getElementById('modal-body');
+    body.innerHTML = `
+      <img src="${r.img}" alt="${r.title}">
+      <h3>${r.title}</h3>
+      <p class="tagline">${r.tagline}</p>
+      <h4>Ingredients</h4>
+      <ul>${r.ingredients.map(i => `<li>${i}</li>`).join('')}</ul>
+      <h4>Steps</h4>
+      <ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    `;
+    document.getElementById('modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(){
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOnOverlay(e){
+    if(e.target.id === 'modal-overlay') closeModal();
+  }
+
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape') closeModal();
+  });
+
+  function scrollToSection(id){
+    document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  }
+
+  function handleSubscribe(e){
+    e.preventDefault();
+    const email = document.getElementById('newsletter-email').value;
+    const confirm = document.getElementById('newsletter-confirm');
+    confirm.textContent = `Grazie! ${email} is now subscribed. 🍅`;
+    confirm.classList.add('show');
+    document.getElementById('newsletter-email').value = '';
+  }
+</script>
+
+</body>
+</html>
